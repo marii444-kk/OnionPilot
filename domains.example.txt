@@ -1,0 +1,4 @@
+# Copy this file to my-domains.txt and edit the copy.
+# check.torproject.org is always included.
+example.org
+example.net
