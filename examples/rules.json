@@ -1,0 +1,29 @@
+[
+  {
+    "type": "field",
+    "enabled": true,
+    "domain": [
+      "domain:check.torproject.org"
+    ],
+    "inboundTag": [
+      "in-443-tcp"
+    ],
+    "network": "tcp",
+    "outboundTag": "tor-singapore",
+    "ruleTag": "onionpilot-sg-tcp"
+  },
+  {
+    "type": "field",
+    "enabled": true,
+    "domain": [
+      "domain:check.torproject.org"
+    ],
+    "inboundTag": [
+      "in-443-tcp"
+    ],
+    "network": "udp",
+    "port": "443",
+    "outboundTag": "blocked",
+    "ruleTag": "onionpilot-sg-udp"
+  }
+]

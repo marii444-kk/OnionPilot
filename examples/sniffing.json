@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "routeOnly": true,
+  "metadataOnly": false,
+  "destOverride": [
+    "http",
+    "tls",
+    "quic"
+  ]
+}
