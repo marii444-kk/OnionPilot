@@ -34,42 +34,64 @@ Use a native Ubuntu or Debian installation with systemd, APT, Python 3.9 or late
 
 OnionPilot manages **one inbound per installation**. It skips remote nodes. If the panel uses Docker, PostgreSQL, custom paths or complex routing, use the [manual settings](#panel-settings) as a reference. A container usually has a separate loopback interface.
 
-### 2. Start with a read-only check
+### 2. Download the installer
 
-Unpack the release. Transfer `onionpilot.py` to a private folder on the server. Check the source before running it with sudo. All commands below run in that folder on Linux except the client tests marked Windows.
+Open an SSH terminal on your server. Run these commands as your regular Linux user.
 
 ```bash
-/usr/bin/python3 -I onionpilot.py --version
+mkdir -p ~/onionpilot
+cd ~/onionpilot
+curl -fL https://raw.githubusercontent.com/marii444-kk/OnionPilot/v1.0.0-rc3/onionpilot.py -o onionpilot.py
+python3 -I onionpilot.py --version
+```
+
+![Version check](docs/screenshots/02-install.png)
+
+Check that you see `1.0.0-rc3`. Review the script before running it with sudo.
+
+### 3. Check the panel
+
+1. In **3X-UI → Inbounds**, find your enabled VLESS inbound and note its port.
+2. Replace `443` below if your port differs. Run each command separately.
+
+```bash
 sudo /usr/bin/python3 -I onionpilot.py audit --port 443
 sudo /usr/bin/python3 -I onionpilot.py plan --port 443
 ```
 
-Use your actual VLESS port. Audit checks the database, selected inbound, generated configuration, Xray syntax and existing Tor settings. Plan also validates the proposed configuration. Neither applies settings or restarts services. They cannot prove what a remote browser will do.
+Audit checks the current configuration. Plan checks the proposed changes. Neither restarts services. If either stops, read the error and check [Recovery](#recovery) before continuing.
 
-**Already have a manual Tor route?** Read [Existing installations](#existing-installations) before choosing Install.
-
-### 3. Install
+### 4. Choose one installation path
 
 ```bash
 sudo /usr/bin/python3 -I onionpilot.py
 ```
 
-1. Choose **1  Install**. The menu finds the local VLESS port or asks which one to use.
-2. Review the chosen port and entry count. Type `y` and press Enter. A fresh public install includes only `check.torproject.org`.
-3. Wait for **Tor UP** and **3X-UI ready**. APT may take several minutes. See **4  View log** for details.
-4. Press Enter to return. Choose **2  Domains** when ready.
+| Your setup | Menu choice |
+| --- | --- |
+| Working VLESS inbound without Tor rules | **1 · Install** |
+| Existing manual rules pointing to `tor-singapore` with Tor missing or stopped | **8 · Tor only** |
+| Tor and routing rules already working | **3 · Status** |
+| You only want JSON files to review | **7 · Export JSON** |
 
-![Quiet installation and confirmed Tor status on the simulated host](docs/screenshots/02-install.png)
+### 5. Finish installation
 
-*The terminal images use recorded sessions. The server examples use a simulated panel and Tor response. The panel illustrations below show example fields.*
-
-Install checks the panel first, obtains missing packages from APT, tests the local SOCKS listener and checks one exit through the Tor Project. It backs up the panel database before applying changes. Repeating Install preserves the managed list. An unchanged panel skips the restart.
+1. For **Install**, confirm the VLESS port. For **Tor only**, the panel stays unchanged.
+2. Type `y` and press Enter. Wait for **Tor UP**. The full installer also checks for **3X-UI ready**.
+3. Press Enter to return. If installation stops, open **4 · View log** before retrying.
+4. For a fresh installation, continue to **Domains**. If you already have manual rules, go to [Verification](#verification).
 
 ## Domains
 
-Start with **2  Domains**. Type `example.org` and press **Enter**. Type `example.net` and press **Enter**. Press **Ctrl+S** once to save both changes. A save can restart 3X-UI once for the batch.
+1. Choose **2 · Domains** to edit rules managed by OnionPilot.
+2. Type `example.org` and press **Enter**.
+3. Type `example.net` and press **Enter**. Check the count includes the pinned test domain.
+4. Press **Ctrl+S** once. Wait for **Saved**. Applying the batch may restart 3X-UI.
+5. Press Enter to return and choose **3 · Status**.
 
-![Editor with two staged hostnames and the pinned check domain](docs/screenshots/03-domains.png)
+The same editor is shown below in **7 · Export JSON**. That mode saves files only. Use **2** for live changes.
+
+![Two domains entered in the export editor](docs/screenshots/03-domains.png)
 
 | Key or input | Effect |
 | --- | --- |
@@ -105,7 +127,7 @@ Edit `my-domains.txt` before the preview. A text list replaces the managed set, 
 
 **3  Status** checks that the expected Tor process owns the local socket, asks the Tor Project to confirm Tor, and looks up the returned exit in the local Tor GeoIP database. It checks the generated rules, sniffing and Xray listener separately.
 
-![Status shows Tor UP in Singapore and three listed entries on port 443](docs/screenshots/04-status.png)
+After the example above, expect `Tor UP · Singapore` and `VLESS 443 · 3 listed`. Your count will depend on your list.
 
 **Tor UP** means the sampled Tor request passed. An exit may change between connections and location databases can disagree. The check does not establish which exit every application will use.
 
@@ -132,42 +154,62 @@ In **Routing → Route Tester**, select the actual VLESS inbound for every row. 
 
 ## Panel settings
 
-Automatic setup already creates the outbound and rules. Use these illustrations to review the result. **Avoid importing a second copy.** For manual setup, use **8  Tor only** on a compatible host and **7  Export JSON** for the three panel snippets. Manual panel changes need their own backup.
+Automatic setup already creates the outbound and rules. Use these JSON examples to review the result. **Avoid importing a second copy.** For manual setup, use **8  Tor only** on a compatible host and **7  Export JSON** for the three panel snippets. Manual panel changes need their own backup.
 
 ### Inbound
 
-Open **Inbounds → Add Inbound** or edit your existing inbound. For a new test profile, enable VLESS, choose an available TCP port such as 443, add a client using the panel-generated UUID and choose RAW/TCP with TLS. Use your own hostname, a certificate valid for it and the matching private key. Save and confirm the client connects before adding routing. Preserve a working profile’s existing transport, certificate and client settings.
+1. Open **Inbounds → Edit** on your working VLESS profile. Keep its port, transport and TLS settings.
+2. For a new test profile, select **Add Inbound → VLESS**, choose an unused port such as `443` and add a client. Select RAW/TCP and TLS with your own hostname and matching certificate and key. Verify the connection first.
+3. Open **Sniffing**. Enable **HTTP**, **TLS**, **QUIC** and **Route Only**. Turn **Metadata Only** off.
+4. Save changes. Note the Xray inbound tag for both routing rules. The example uses `in-443-tcp`. Your panel remark may differ.
 
-In **Sniffing**, enable HTTP, TLS, QUIC and Route Only. Leave Metadata Only off. Record the actual Xray tag. An example tag is `in-443-tcp`. The visible remark can differ from the tag.
-
-![3X-UI field guide for VLESS, TLS and route-only sniffing](docs/screenshots/06-inbound.png)
+![Inbound sniffing JSON](docs/screenshots/06-inbound.png)
 
 [sniffing.json](examples/sniffing.json) contains only the sniffing object. It belongs under `sniffing` on the chosen inbound. It contains no users, UUIDs or key material.
 
 ### Outbound
 
-Open **Outbounds → Add → JSON** and paste the single object from [outbound.json](examples/outbound.json). Keep `direct` first. If using the form, enter `127.0.0.1` in **Address**. Leave **Send Through** blank.
+1. Go to **Outbounds → Add → JSON**.
+2. Paste [outbound.json](examples/outbound.json). If you use the form, select `socks` and enter `tor-singapore` as the tag.
+3. Set **Address** to `127.0.0.1` and **Port** to `9050`. Leave **Send Through** and credentials blank.
+4. Save once. Keep `direct` first.
 
-![SOCKS outbound field guide with loopback address and port 9050](docs/screenshots/07-outbound.png)
+![SOCKS outbound JSON](docs/screenshots/07-outbound.png)
 
 ### Routing rules
 
-Open **Routing → Routing Rules**. Append the two objects in [rules.json](examples/rules.json) once. Keep the existing API, private network and other policy rules in place. If an import would replace the entire table, enter each rule manually instead. Check both inbound tags and both domain lists before saving. Leave unrelated filters blank.
+1. Go to **Routing → Routing Rules**. Preserve the existing API and safety rules.
+2. Add a TCP rule. Select your inbound tag, enter `domain:check.torproject.org` under **Domain Name**, leave Port empty and choose `tor-singapore` as the outbound.
+3. Add a UDP rule with the same inbound and domain. Set destination Port to `443` and outbound to `blocked`.
+4. Save and apply. If you prefer JSON, append [rules.json](examples/rules.json) once instead of entering the two rules manually. Replace the sample inbound tag in both entries first.
 
-![3X-UI routing field guide for listed TCP and UDP 443 traffic](docs/screenshots/08-rules.png)
+![Scoped TCP and UDP routing JSON](docs/screenshots/08-rules.png)
 
 TCP uses `tor-singapore`. Blocking matched UDP on destination port 443 lets compatible browsers retry over TCP. Other UDP ports are unaffected by these two rules. An earlier matching rule takes priority. Save and apply the panel changes, reconnect if required, then run [Verification](#verification).
 
 ### Export files
 
-Run without sudo in a new working directory. Replace the example tag with your actual inbound tag.
+1. Choose **7 · Export JSON** and enter the actual inbound tag.
+2. Enter each domain on its own line. Press **Ctrl+S** to create the files in your current directory under `onionpilot-export/`.
+
+![Export completed](docs/screenshots/04-status.png)
+
+3. To display the rules, run `cat onionpilot-export/rules.json` from the same directory. If you exported with sudo, use `sudo cat`.
+4. If the directory already exists, the last save failed. Keep the previous files and open the menu with a new destination. Re-enter your list in option **7**.
 
 ```bash
-/usr/bin/python3 -I onionpilot.py export --tag in-443-tcp --output panel-export
-/usr/bin/python3 -I onionpilot.py outbound
+python3 -I onionpilot.py --output "export-$(date +%Y%m%d-%H%M%S)"
 ```
 
-Export creates `sniffing.json`, `outbound.json` and `rules.json`. It refuses to overwrite an existing directory. The second command prints only the outbound JSON. Export starts a fresh list and accepts `--hosts` or `--domains`. It does not copy private panel data.
+For a quick export of only the pinned test domain, run this command in a directory where `review-json` does not exist.
+
+```bash
+python3 -I onionpilot.py export --output review-json
+```
+
+![Example export to a separate directory](docs/screenshots/05-log.png)
+
+Each export includes `sniffing.json`, `outbound.json` and `rules.json`. Check the inbound tag before importing. The command-line export also accepts `--hosts` or `--domains`.
 
 ## Existing installations
 
@@ -184,8 +226,6 @@ If rules are disabled, duplicated, customized or ambiguous, keep the current con
 ## Recovery
 
 **4  View log** displays recent activity in UTC. Press `P` and Enter for older pages. The log captures counts, stages, errors and recovery locations. It omits entered domain lists, credentials, raw command output and detected exit addresses.
-
-![Example private activity log with a redacted recovery path](docs/screenshots/05-log.png)
 
 **6  Roll back** restores the last applied or interrupted change after confirmation. It checks the recorded fields for later edits before writing. Installed packages remain. Manual imports require your own panel backup.
 

@@ -2,16 +2,16 @@
 
 OnionPilot `1.0.0-rc3` · Local release checks
 
-**43 automated tests passed on both Python 3.12.16 and Python 3.13.5.** The combined checks also ran a real Xray process and Tor’s configuration validator. The panel, APT, systemd and the external Tor response were simulated. The automated suite ran locally. A separate user-run AU check is summarized below.
+**43 automated tests passed on both Python 3.12.16 and Python 3.13.5.** The combined checks also ran a real Xray process and Tor’s configuration validator. The offline tests use a temporary SQLite database and test fixtures for panel and service responses. The automated suite ran locally. A separate user-run AU check is summarized below.
 
-![Terminal output from the combined local test run](docs/screenshots/09-tests.png)
+![Terminal output from the 43 offline tests](docs/screenshots/09-tests.png)
 
 ## Coverage
 
 | Check | Result and limits |
 | --- | --- |
 | Terminal | The test opened a real Linux pseudoterminal. Enter, Ctrl+S with pending input, `:save`, Ctrl+C, `:cancel`, backspace, Ctrl+U, alternate screen and terminal restoration passed. |
-| Complete menu sequence | Install, edit two domains, save, check status, view the log, roll back and recheck the original list passed against a simulated host. |
+| Complete menu sequence | Install, edit two domains, save, check status, view the log, roll back and recheck the original list passed using the offline test fixtures. |
 | Database | Real temporary SQLite databases used local and remote rows, including the VLESS tag `in-443-tcp` and null `node_id`. Reinstallation, fresh templates, manual pair adoption, conflict detection, counters and rollback passed. |
 | Failure handling | Wrong location, unsafe listener, custom Tor configuration, overlapping rules, disabled manual pair, concurrent edits, restart failure and pending recovery were exercised. |
 | Configuration | Tor 0.4.9.15 accepted the generated configuration. Xray 26.11.9 accepted a proposed configuration including the selected VLESS inbound and the standard policy rules. |

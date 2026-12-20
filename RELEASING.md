@@ -52,7 +52,7 @@ For an existing repository, clone it, create a branch with `git switch -c releas
 
 - The front page shows the banner and menu. The README links to all nine images, including the test report image on its own page.
 - The `examples` folder contains `outbound.json`, `sniffing.json` and `rules.json`. Only the Tor test domain is listed in the example rules.
-- Open **Actions → Offline installer tests**. The workflow runs on Ubuntu. It exercises simulated services and the terminal. The optional local Xray and Tor binaries are not bundled.
+- Open **Actions → Offline installer tests**. The workflow runs on Ubuntu. It exercises service fixtures and the terminal. The optional local Xray and Tor binaries are not bundled.
 - Follow [Test report](TESTING.md) for live checks on a disposable host. Keep the release marked as a candidate until the real service lifecycle has passed.
 - Under **Releases → Draft a new release**, create the tag `v1.0.0-rc3` against the reviewed commit. Use **OnionPilot 1.0.0-rc3** as the title, check **Set as a pre-release** and review the notes before publishing. GitHub creates a source archive automatically. The reviewed standalone `onionpilot.py` can also be attached.
 
